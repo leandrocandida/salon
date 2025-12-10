@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="jumbotron">
+    <h1 class="display-5">Sistema para Salão</h1>
+    <p class="lead">Gerencie estoque, contas e agenda com login seguro.</p>
+    <hr class="my-4">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Entrar</a>
+  </div>
+{% endblock %}

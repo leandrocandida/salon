@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Contas</h2>
+  <a class="btn btn-success mb-3" href="{{ url_for('accounts.create_account') }}">Adicionar Conta</a>
+  <table class="table table-striped">
+    <thead><tr><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Pago</th><th></th></tr></thead>
+    <tbody>
+      {% for it in items %}
+        <tr>
+          <td>{{ 'A pagar' if it.kind == 'payable' else 'A receber' }}</td>
+          <td>{{ it.description }}</td>
+          <td>{{ it.amount }}</td>
+          <td>{{ it.due_date }}</td>
+          <td>{{ 'Sim' if it.paid else 'Não' }}</td>
+          <td>
+            <form style="display:inline;" method="POST" action="{{ url_for('accounts.toggle_paid', id=it.id) }}">
+              <button class="btn btn-sm btn-warning">Toggle Pago</button>
+            </form>
+            <form style="display:inline;" method="POST" action="{{ url_for('accounts.delete_account', id=it.id) }}" onsubmit="return confirm('Confirma exclusão?');">
+              <button class="btn btn-sm btn-danger">Excluir</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">Nenhum registro</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

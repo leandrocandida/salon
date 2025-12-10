@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Agenda</h2>
+    <div>
+      <a class="btn btn-success" href="#" data-bs-toggle="modal" data-bs-target="#appointmentModal" id="newAppointmentBtn">Novo Agendamento</a>
+      <a class="btn btn-secondary" href="{{ url_for('services.list_services') }}">Gerenciar Serviços</a>
+    </div>
+  </div>
+
+  <div id="calendar"></div>
+
+  <!-- Include modal -->
+  {% include 'appointment_modal.html' %}
+
+  <h3 class="mt-4">Lista de agendamentos</h3>
+  <table class="table table-striped">
+    <thead><tr><th>Cliente</th><th>Serviço</th><th>Início</th><th>Fim</th><th></th></tr></thead>
+    <tbody>
+      {% for it in items %}
+        <tr>
+          <td>{{ it.client_name }}</td>
+          <td>{{ it.service }}</td>
+          <td>{{ it.start_time }}</td>
+          <td>{{ it.end_time }}</td>
+          <td>
+            <form style="display:inline;" method="POST" action="{{ url_for('appointments.delete_appointment', id=it.id) }}" onsubmit="return confirm('Confirma exclusão?');">
+              <button class="btn btn-sm btn-danger">Excluir</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">Nenhum agendamento</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script>
+    let calendar;
+    let services = [];
+
+    // Load services for modal select
+    async function loadServices() {
+      try {
+        const response = await fetch('{{ url_for("appointments.api_services") }}');
+        if (!response.ok) {
+          console.error('Failed to load services');
+          return;
+        }
+        services = await response.json();
+        const select = document.getElementById('service_id');
+        select.innerHTML = '<option value="">Selecione...</option>';
+        services.forEach(s => {
+          const option = document.createElement('option');
+          option.value = s.id;
+          option.textContent = `${s.name} (${s.duration_minutes}min)`;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Error loading services:', error);
+      }
+    }
+
+    // Convert datetime to input format
+    function toInputFormat(date) {
+      const d = new Date(date);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    // Open modal for new appointment
+    function openNewAppointment(start, end) {
+      document.getElementById('appointmentModalTitle').textContent = 'Novo Agendamento';
+      document.getElementById('appointmentForm').reset();
+      document.getElementById('appointment_id').value = '';
+      document.getElementById('start_time').value = toInputFormat(start);
+      document.getElementById('end_time').value = toInputFormat(end || new Date(start.getTime() + 30 * 60000));
+      document.getElementById('deleteBtn').style.display = 'none';
+      document.getElementById('modal-error').classList.add('d-none');
+      
+      const modalEl = document.getElementById('appointmentModal');
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
+
+    // Open modal for editing appointment
+    async function openEditAppointment(id) {
+      try {
+        const response = await fetch(`{{ url_for("appointments.api_get", id=0) }}`.replace('0', id));
+        if (!response.ok) {
+          alert('Erro ao carregar agendamento');
+          return;
+        }
+        const data = await response.json();
+        
+        document.getElementById('appointmentModalTitle').textContent = 'Editar Agendamento';
+        document.getElementById('appointment_id').value = data.id;
+        document.getElementById('client_name').value = data.client_name;
+        document.getElementById('service_id').value = data.service_id || '';
+        document.getElementById('start_time').value = toInputFormat(data.start_time);
+        document.getElementById('end_time').value = toInputFormat(data.end_time);
+        document.getElementById('notes').value = data.notes;
+        document.getElementById('deleteBtn').style.display = 'inline-block';
+        document.getElementById('modal-error').classList.add('d-none');
+        
+        const modalEl = document.getElementById('appointmentModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+      } catch (error) {
+        console.error('Error loading appointment:', error);
+        alert('Erro ao carregar agendamento');
+      }
+    }
+
+    // Save appointment (create or update)
+    async function saveAppointment(formData) {
+      const appointmentId = formData.get('appointment_id');
+      const isUpdate = appointmentId !== '';
+      
+      const data = {
+        client_name: formData.get('client_name'),
+        service_id: parseInt(formData.get('service_id')),
+        start_time: new Date(formData.get('start_time')).toISOString(),
+        end_time: new Date(formData.get('end_time')).toISOString(),
+        notes: formData.get('notes')
+      };
+      
+      const url = isUpdate 
+        ? `{{ url_for("appointments.api_update", id=0) }}`.replace('0', appointmentId)
+        : '{{ url_for("appointments.api_create") }}';
+      
+      const method = isUpdate ? 'PUT' : 'POST';
+      
+      try {
+        const response = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(result.error || 'Erro ao salvar');
+        }
+        
+        // Close modal and refresh calendar
+        const modalEl = document.getElementById('appointmentModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) {
+          modal.hide();
+        }
+        calendar.refetchEvents();
+        location.reload(); // refresh list too
+        
+      } catch (error) {
+        const errorDiv = document.getElementById('modal-error');
+        errorDiv.textContent = error.message;
+        errorDiv.classList.remove('d-none');
+      }
+    }
+
+    // Delete appointment
+    async function deleteAppointment() {
+      const appointmentId = document.getElementById('appointment_id').value;
+      if (!appointmentId) return;
+      
+      if (!confirm('Confirma exclusão?')) return;
+      
+      try {
+        const response = await fetch(
+          `{{ url_for("appointments.api_delete", id=0) }}`.replace('0', appointmentId),
+          { method: 'DELETE' }
+        );
+        
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.error || 'Erro ao excluir');
+        }
+        
+        const modalEl = document.getElementById('appointmentModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) {
+          modal.hide();
+        }
+        calendar.refetchEvents();
+        location.reload();
+        
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load services asynchronously
+      loadServices();
+      
+      var calendarEl = document.getElementById('calendar');
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        headerToolbar: { left: 'prev,next today', center: 'title', right: 'timeGridWeek,dayGridMonth' },
+        selectable: true,
+        selectMirror: true,
+        nowIndicator: true,
+        slotMinTime: '08:00:00',
+        slotMaxTime: '20:00:00',
+        locale: 'pt-br',
+        events: '{{ url_for("appointments.events") }}',
+        select: function(info) {
+          openNewAppointment(info.start, info.end);
+          calendar.unselect();
+        },
+        eventClick: function(info) {
+          openEditAppointment(info.event.id);
+        }
+      });
+      calendar.render();
+      
+      // Form submit handler
+      document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        saveAppointment(formData);
+      });
+      
+      // Delete button handler
+      document.getElementById('deleteBtn').addEventListener('click', function() {
+        deleteAppointment();
+      });
+      
+      // New appointment button
+      document.getElementById('newAppointmentBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const now = new Date();
+        now.setMinutes(0, 0, 0);
+        openNewAppointment(now);
+      });
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!-- Modal for creating/editing appointments -->
+<div class="modal fade" id="appointmentModal" tabindex="-1" aria-labelledby="appointmentModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="appointmentModalTitle">Novo Agendamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="appointmentForm">
+        <div class="modal-body">
+          <input type="hidden" id="appointment_id" name="appointment_id">
+          
+          <div class="mb-3">
+            <label for="client_name" class="form-label">Nome do cliente</label>
+            <input type="text" class="form-control" id="client_name" name="client_name" required>
+          </div>
+          
+          <div class="mb-3">
+            <label for="service_id" class="form-label">Serviço</label>
+            <select class="form-select" id="service_id" name="service_id" required>
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label for="start_time" class="form-label">Início</label>
+            <input type="datetime-local" class="form-control" id="start_time" name="start_time" required>
+          </div>
+          
+          <div class="mb-3">
+            <label for="end_time" class="form-label">Fim</label>
+            <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+          </div>
+          
+          <div class="mb-3">
+            <label for="notes" class="form-label">Observações</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+          </div>
+          
+          <div id="modal-error" class="alert alert-danger d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;">Excluir</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

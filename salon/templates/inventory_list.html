@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Estoque</h2>
+  <a class="btn btn-success mb-3" href="{{ url_for('inventory.create_product') }}">Adicionar Produto</a>
+  <table class="table table-striped">
+    <thead><tr><th>Nome</th><th>Qtd</th><th>Preço</th><th></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.quantity }}</td>
+          <td>{{ p.price }}</td>
+          <td>
+            <a class="btn btn-sm btn-primary" href="{{ url_for('inventory.edit_product', id=p.id) }}">Editar</a>
+            <form style="display:inline;" method="POST" action="{{ url_for('inventory.delete_product', id=p.id) }}" onsubmit="return confirm('Confirma exclusão?');">
+              <button class="btn btn-sm btn-danger">Excluir</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">Nenhum produto cadastrado</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

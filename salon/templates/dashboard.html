@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Dashboard</h1>
+  <p>Bem-vindo {{ current_user.username }}.</p>
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Estoque</h5>
+          <p class="card-text">Produtos: <strong>{{ products }}</strong></p>
+          <a href="#" class="btn btn-primary">Abrir Estoque</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Contas</h5>
+          <p class="card-text">Registros: <strong>{{ accounts }}</strong></p>
+          <a href="#" class="btn btn-primary">Abrir Contas</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Agenda</h5>
+          <p class="card-text">Agendamentos: <strong>{{ appointments }}</strong></p>
+          <a href="#" class="btn btn-primary">Abrir Agenda</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
