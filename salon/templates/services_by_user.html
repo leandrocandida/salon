@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Serviços por Profissional - Tania Mara Cachos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2><i class="fas fa-chart-bar me-2"></i>Serviços por Profissional</h2>
+    </div>
+  </div>
+</div>
+
+{% for stat in user_stats %}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row align-items-center mb-3">
+      <div class="col-md-8">
+        <h4 class="mb-0">
+          <i class="fas fa-user-circle me-2" style="color: var(--primary-color);"></i>
+          {{ stat.user.username }}
+        </h4>
+        <small class="text-muted">{{ stat.user.email }}</small>
+      </div>
+      <div class="col-md-4 text-end">
+        <span class="badge bg-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+          <i class="fas fa-dollar-sign me-1"></i>R$ {{ "%.2f"|format(stat.revenue) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="row text-center mb-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-card purple">
+          <i class="fas fa-calendar-check"></i>
+          <div class="stat-number">{{ stat.total }}</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card green">
+          <i class="fas fa-check-circle"></i>
+          <div class="stat-number">{{ stat.completed }}</div>
+          <div class="stat-label">Concluídos</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card blue">
+          <i class="fas fa-clock"></i>
+          <div class="stat-number">{{ stat.scheduled }}</div>
+          <div class="stat-label">Agendados</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="border-left: 4px solid var(--danger-color);">
+          <i class="fas fa-times-circle" style="color: var(--danger-color);"></i>
+          <div class="stat-number">{{ stat.cancelled }}</div>
+          <div class="stat-label">Cancelados</div>
+        </div>
+      </div>
+    </div>
+
+    {% if stat.recent %}
+    <h5 class="mb-3"><i class="fas fa-history me-2"></i>Últimos Agendamentos</h5>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th>Status</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in stat.recent %}
+          <tr>
+            <td>{{ appt.start_time.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ appt.client_name }}</td>
+            <td>{{ appt.service_obj.name if appt.service_obj else appt.service }}</td>
+            <td>
+              {% if appt.status == 'completed' %}
+                <span class="badge bg-success">Concluído</span>
+              {% elif appt.status == 'scheduled' %}
+                <span class="badge bg-primary">Agendado</span>
+              {% elif appt.status == 'cancelled' %}
+                <span class="badge bg-danger">Cancelado</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ appt.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if appt.service_obj %}
+                R$ {{ "%.2f"|format(appt.service_obj.price) }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle me-2"></i>
+      Nenhum agendamento registrado para este profissional.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% if not user_stats %}
+<div class="alert alert-warning">
+  <i class="fas fa-exclamation-triangle me-2"></i>
+  Nenhum usuário cadastrado no sistema.
+</div>
+{% endif %}
+
+{% endblock %}

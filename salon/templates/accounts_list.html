@@ -1,30 +1,90 @@
 {% extends 'base.html' %}
 
+{% block title %}Contas - Tania Mara Cachos{% endblock %}
+
 {% block content %}
-  <h2>Contas</h2>
-  <a class="btn btn-success mb-3" href="{{ url_for('accounts.create_account') }}">Adicionar Conta</a>
-  <table class="table table-striped">
-    <thead><tr><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Pago</th><th></th></tr></thead>
-    <tbody>
-      {% for it in items %}
-        <tr>
-          <td>{{ 'A pagar' if it.kind == 'payable' else 'A receber' }}</td>
-          <td>{{ it.description }}</td>
-          <td>{{ it.amount }}</td>
-          <td>{{ it.due_date }}</td>
-          <td>{{ 'Sim' if it.paid else 'Não' }}</td>
-          <td>
-            <form style="display:inline;" method="POST" action="{{ url_for('accounts.toggle_paid', id=it.id) }}">
-              <button class="btn btn-sm btn-warning">Toggle Pago</button>
-            </form>
-            <form style="display:inline;" method="POST" action="{{ url_for('accounts.delete_account', id=it.id) }}" onsubmit="return confirm('Confirma exclusão?');">
-              <button class="btn btn-sm btn-danger">Excluir</button>
-            </form>
-          </td>
-        </tr>
-      {% else %}
-        <tr><td colspan="6">Nenhum registro</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+      <i class="fas fa-wallet me-2"></i>Gestão Financeira
+    </h2>
+    <a class="btn btn-success" href="{{ url_for('accounts.create_account') }}">
+      <i class="fas fa-plus me-2"></i>Nova Transação
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th><i class="fas fa-exchange-alt me-2"></i>Tipo</th>
+              <th><i class="fas fa-file-alt me-2"></i>Descrição</th>
+              <th><i class="fas fa-dollar-sign me-2"></i>Valor</th>
+              <th><i class="fas fa-calendar me-2"></i>Vencimento</th>
+              <th><i class="fas fa-check-circle me-2"></i>Status</th>
+              <th class="text-center"><i class="fas fa-cog me-2"></i>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+              <tr>
+                <td>
+                  {% if it.kind == 'payable' %}
+                    <span class="badge" style="background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);">
+                      <i class="fas fa-arrow-down me-1"></i>A Pagar
+                    </span>
+                  {% else %}
+                    <span class="badge" style="background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);">
+                      <i class="fas fa-arrow-up me-1"></i>A Receber
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="fw-semibold">{{ it.description }}</td>
+                <td>
+                  <strong style="color: {% if it.kind == 'payable' %}var(--danger-color){% else %}var(--success-color){% endif %};">
+                    R$ {{ "%.2f"|format(it.amount) }}
+                  </strong>
+                </td>
+                <td>{{ it.due_date.strftime('%d/%m/%Y') if it.due_date else '-' }}</td>
+                <td>
+                  {% if it.paid %}
+                    <span class="badge bg-success">
+                      <i class="fas fa-check me-1"></i>Pago
+                    </span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">
+                      <i class="fas fa-clock me-1"></i>Pendente
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  <form style="display:inline;" method="POST" action="{{ url_for('accounts.toggle_paid', id=it.id) }}">
+                    <button class="btn btn-sm {% if it.paid %}btn-secondary{% else %}btn-success{% endif %} me-1" title="{% if it.paid %}Marcar como pendente{% else %}Marcar como pago{% endif %}">
+                      <i class="fas fa-{% if it.paid %}times{% else %}check{% endif %} me-1"></i>{% if it.paid %}Desfazer{% else %}Pagar{% endif %}
+                    </button>
+                  </form>
+                  <form style="display:inline;" method="POST" action="{{ url_for('accounts.delete_account', id=it.id) }}" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');">
+                    <button class="btn btn-sm btn-danger">
+                      <i class="fas fa-trash me-1"></i>Excluir
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-5">
+                  <i class="fas fa-inbox fa-3x mb-3" style="color: #d1d5db;"></i>
+                  <p class="text-muted mb-0">Nenhuma transação registrada ainda</p>
+                  <a href="{{ url_for('accounts.create_account') }}" class="btn btn-success mt-3">
+                    <i class="fas fa-plus me-2"></i>Adicionar Primeira Transação
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 {% endblock %}

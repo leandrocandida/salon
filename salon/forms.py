@@ -36,6 +36,7 @@ class AccountForm(FlaskForm):
 class AppointmentForm(FlaskForm):
     client_name = StringField('Nome do cliente', validators=[DataRequired()])
     service_id = SelectField('Serviço', coerce=int, validators=[DataRequired()])
+    user_id = SelectField('Profissional', coerce=int, validators=[DataRequired()])
     start_time = DateTimeField('Início', validators=[DataRequired()], format='%Y-%m-%d %H:%M')
     end_time = DateTimeField('Fim', validators=[DataRequired()], format='%Y-%m-%d %H:%M')
     notes = TextAreaField('Observações')

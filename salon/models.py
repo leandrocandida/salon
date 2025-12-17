@@ -42,12 +42,17 @@ class Account(db.Model):
 class Appointment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     client_name = db.Column(db.String(140), nullable=False)
+    client_id = db.Column(db.Integer, db.ForeignKey('client.id'), nullable=True)
+    client = db.relationship('Client', backref='appointments')
     service = db.Column(db.String(140))
     service_id = db.Column(db.Integer, db.ForeignKey('service.id'), nullable=True)
     service_obj = db.relationship('Service', backref='appointments')
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    user = db.relationship('User', backref='appointments')
     start_time = db.Column(db.DateTime, nullable=False)
     end_time = db.Column(db.DateTime, nullable=False)
     notes = db.Column(db.Text)
+    status = db.Column(db.String(20), default='scheduled')  # scheduled, completed, cancelled
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
@@ -56,4 +61,18 @@ class Service(db.Model):
     name = db.Column(db.String(140), nullable=False)
     duration_minutes = db.Column(db.Integer, default=30)
     price = db.Column(db.Numeric(10, 2), default=0.0)
+
+
+class Client(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(140), nullable=False)
+    phone = db.Column(db.String(20))
+    email = db.Column(db.String(120))
+    birth_date = db.Column(db.Date)
+    address = db.Column(db.String(200))
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<Client {self.name}>'
 

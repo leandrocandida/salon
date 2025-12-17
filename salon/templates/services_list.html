@@ -1,26 +1,60 @@
 {% extends 'base.html' %}
 
+{% block title %}Serviços - Tania Mara Cachos{% endblock %}
+
 {% block content %}
-  <h2>Serviços</h2>
-  <a class="btn btn-success mb-3" href="{{ url_for('services.create_service') }}">Adicionar Serviço</a>
-  <table class="table table-striped">
-    <thead><tr><th>Nome</th><th>Duração</th><th>Preço</th><th></th></tr></thead>
-    <tbody>
-      {% for s in items %}
-        <tr>
-          <td>{{ s.name }}</td>
-          <td>{{ s.duration_minutes }} min</td>
-          <td>{{ s.price }}</td>
-          <td>
-            <a class="btn btn-sm btn-primary" href="{{ url_for('services.edit_service', id=s.id) }}">Editar</a>
-            <form style="display:inline;" method="POST" action="{{ url_for('services.delete_service', id=s.id) }}" onsubmit="return confirm('Confirma exclusão?');">
-              <button class="btn btn-sm btn-danger">Excluir</button>
-            </form>
-          </td>
-        </tr>
-      {% else %}
-        <tr><td colspan="4">Nenhum serviço cadastrado</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+      <i class="fas fa-scissors me-2"></i>Serviços Oferecidos
+    </h2>
+    <a class="btn btn-success" href="{{ url_for('services.create_service') }}">
+      <i class="fas fa-plus me-2"></i>Adicionar Serviço
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th><i class="fas fa-tag me-2"></i>Nome do Serviço</th>
+              <th><i class="fas fa-clock me-2"></i>Duração</th>
+              <th><i class="fas fa-dollar-sign me-2"></i>Preço</th>
+              <th class="text-center"><i class="fas fa-cog me-2"></i>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in items %}
+              <tr>
+                <td class="fw-bold">{{ s.name }}</td>
+                <td><span class="badge bg-info">{{ s.duration_minutes }} min</span></td>
+                <td><strong style="color: var(--success-color);">R$ {{ "%.2f"|format(s.price) }}</strong></td>
+                <td class="text-center">
+                  <a class="btn btn-sm btn-primary me-1" href="{{ url_for('services.edit_service', id=s.id) }}">
+                    <i class="fas fa-edit me-1"></i>Editar
+                  </a>
+                  <form style="display:inline;" method="POST" action="{{ url_for('services.delete_service', id=s.id) }}" onsubmit="return confirm('Tem certeza que deseja excluir este serviço?');">
+                    <button class="btn btn-sm btn-danger">
+                      <i class="fas fa-trash me-1"></i>Excluir
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center py-5">
+                  <i class="fas fa-inbox fa-3x mb-3" style="color: #d1d5db;"></i>
+                  <p class="text-muted mb-0">Nenhum serviço cadastrado ainda</p>
+                  <a href="{{ url_for('services.create_service') }}" class="btn btn-success mt-3">
+                    <i class="fas fa-plus me-2"></i>Adicionar Primeiro Serviço
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 {% endblock %}

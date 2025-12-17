@@ -19,6 +19,8 @@ def create_app():
     from .accounts import accounts_bp
     from .appointments import appointments_bp
     from .services import services_bp
+    from .users import users_bp
+    from .clients import clients_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
@@ -26,5 +28,7 @@ def create_app():
     app.register_blueprint(accounts_bp)
     app.register_blueprint(appointments_bp)
     app.register_blueprint(services_bp)
+    app.register_blueprint(users_bp)
+    app.register_blueprint(clients_bp)
 
     return app

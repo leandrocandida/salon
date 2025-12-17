@@ -1,36 +1,159 @@
 {% extends 'base.html' %}
 
-{% block content %}
-  <h1>Dashboard</h1>
-  <p>Bem-vindo {{ current_user.username }}.</p>
+{% block title %}Dashboard - Tania Mara Cachos{% endblock %}
 
-  <div class="row">
-    <div class="col-md-4">
-      <div class="card mb-3">
-        <div class="card-body">
+{% block content %}
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-4">
+        <i class="fas fa-tachometer-alt me-3"></i>Dashboard
+      </h1>
+      <p class="lead text-muted">Bem-vindo, <strong>{{ current_user.username }}</strong>! Aqui está um resumo do seu salão.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-address-book fa-3x" style="color: var(--info-color);"></i>
+          </div>
+          <h5 class="card-title">Clientes</h5>
+          <p class="card-text">Total de clientes cadastrados</p>
+          <div class="display-4 mb-3">
+            <strong>{{ clients }}</strong>
+          </div>
+          <a href="{{ url_for('clients.list_clients') }}" class="btn btn-info">
+            <i class="fas fa-arrow-right me-2"></i>Ver Clientes
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-boxes fa-3x" style="color: var(--primary-color);"></i>
+          </div>
           <h5 class="card-title">Estoque</h5>
-          <p class="card-text">Produtos: <strong>{{ products }}</strong></p>
-          <a href="{{ url_for('inventory.list_products') }}" class="btn btn-primary">Abrir Estoque</a>
+          <p class="card-text">Total de produtos cadastrados</p>
+          <div class="display-4 mb-3">
+            <strong>{{ products }}</strong>
+          </div>
+          <a href="{{ url_for('inventory.list_products') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-right me-2"></i>Gerenciar Estoque
+          </a>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
-      <div class="card mb-3">
-        <div class="card-body">
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-wallet fa-3x" style="color: var(--success-color);"></i>
+          </div>
           <h5 class="card-title">Contas</h5>
-          <p class="card-text">Registros: <strong>{{ accounts }}</strong></p>
-          <a href="{{ url_for('accounts.list_accounts') }}" class="btn btn-primary">Abrir Contas</a>
+          <p class="card-text">Registros financeiros</p>
+          <div class="display-4 mb-3">
+            <strong>{{ accounts }}</strong>
+          </div>
+          <a href="{{ url_for('accounts.list_accounts') }}" class="btn btn-success">
+            <i class="fas fa-arrow-right me-2"></i>Ver Contas
+          </a>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
-      <div class="card mb-3">
-        <div class="card-body">
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-calendar-check fa-3x" style="color: var(--secondary-color);"></i>
+          </div>
           <h5 class="card-title">Agenda</h5>
-          <p class="card-text">Agendamentos: <strong>{{ appointments }}</strong></p>
-          <a href="{{ url_for('appointments.list_appointments') }}" class="btn btn-primary">Abrir Agenda</a>
+          <p class="card-text">Agendamentos ativos</p>
+          <div class="display-4 mb-3">
+            <strong>{{ appointments }}</strong>
+          </div>
+          <a href="{{ url_for('appointments.list_appointments') }}" class="btn btn-danger" style="background: linear-gradient(135deg, var(--secondary-color) 0%, #db2777 100%);">
+            <i class="fas fa-arrow-right me-2"></i>Ver Agenda
+          </a>
         </div>
       </div>
     </div>
   </div>
+
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h4 class="card-title mb-4">
+            <i class="fas fa-chart-line me-2"></i>Acesso Rápido
+          </h4>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <a href="{{ url_for('services.list_services') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-scissors fa-2x mb-2" style="color: var(--primary-color);"></i>
+                  <h6 class="mb-0">Serviços</h6>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-3">
+              <a href="{{ url_for('appointments.list_appointments') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-plus-circle fa-2x mb-2" style="color: var(--success-color);"></i>
+                  <h6 class="mb-0">Novo Agendamento</h6>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-3">
+              <a href="{{ url_for('inventory.list_products') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-box-open fa-2x mb-2" style="color: var(--warning-color);"></i>
+                  <h6 class="mb-0">Adicionar Produto</h6>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-3">
+              <a href="{{ url_for('accounts.list_accounts') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-file-invoice-dollar fa-2x mb-2" style="color: var(--info-color);"></i>
+                  <h6 class="mb-0">Nova Transação</h6>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-3">
+              <a href="{{ url_for('users.list_users') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-users fa-2x mb-2" style="color: var(--secondary-color);"></i>
+                  <h6 class="mb-0">Gerenciar Usuários</h6>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-3">
+              <a href="{{ url_for('main.services_by_user') }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded text-center hover-effect" style="transition: all 0.3s ease; cursor: pointer;">
+                  <i class="fas fa-chart-bar fa-2x mb-2" style="color: var(--primary-color);"></i>
+                  <h6 class="mb-0">Relatórios</h6>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .hover-effect:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+</style>
 {% endblock %}

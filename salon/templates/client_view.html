@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ client.name }} - Tania Mara Cachos{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <a href="{{ url_for('clients.list_clients') }}" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Informações do Cliente -->
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-body text-center">
+        <div class="mb-3">
+          <i class="fas fa-user-circle fa-5x" style="color: var(--primary-color);"></i>
+        </div>
+        <h3 class="mb-1">{{ client.name }}</h3>
+        <p class="text-muted mb-3">
+          <i class="fas fa-calendar me-1"></i>
+          Cliente desde {{ client.created_at.strftime('%d/%m/%Y') if client.created_at else '-' }}
+        </p>
+        
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('clients.edit_client', id=client.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Editar
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3"><i class="fas fa-info-circle me-2"></i>Contato</h5>
+        
+        <div class="mb-3">
+          <small class="text-muted d-block">Telefone</small>
+          {% if client.phone %}
+            <strong><i class="fas fa-phone me-2"></i>{{ client.phone }}</strong>
+          {% else %}
+            <span class="text-muted">Não informado</span>
+          {% endif %}
+        </div>
+        
+        <div class="mb-3">
+          <small class="text-muted d-block">Email</small>
+          {% if client.email %}
+            <strong><i class="fas fa-envelope me-2"></i>{{ client.email }}</strong>
+          {% else %}
+            <span class="text-muted">Não informado</span>
+          {% endif %}
+        </div>
+        
+        <div class="mb-3">
+          <small class="text-muted d-block">Data de Nascimento</small>
+          {% if client.birth_date %}
+            <strong><i class="fas fa-birthday-cake me-2"></i>{{ client.birth_date.strftime('%d/%m/%Y') }}</strong>
+            {% set age = ((client.created_at or now()) - client.birth_date).days // 365 %}
+            <small class="text-muted">({{ age }} anos)</small>
+          {% else %}
+            <span class="text-muted">Não informado</span>
+          {% endif %}
+        </div>
+        
+        <div class="mb-0">
+          <small class="text-muted d-block">Endereço</small>
+          {% if client.address %}
+            <strong><i class="fas fa-map-marker-alt me-2"></i>{{ client.address }}</strong>
+          {% else %}
+            <span class="text-muted">Não informado</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    {% if client.notes %}
+    <div class="card mt-3" style="border-left: 4px solid var(--warning-color);">
+      <div class="card-body">
+        <h5 class="card-title"><i class="fas fa-sticky-note me-2"></i>Observações</h5>
+        <p class="mb-0">{{ client.notes }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  
+  <!-- Histórico de Agendamentos -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-4">
+          <i class="fas fa-history me-2"></i>Histórico de Agendamentos
+          <span class="badge bg-primary ms-2">{{ client.appointments|length }}</span>
+        </h5>
+        
+        {% if client.appointments %}
+        <!-- Estatísticas -->
+        <div class="row mb-4 text-center">
+          <div class="col-4">
+            <div class="stat-card">
+              <i class="fas fa-calendar-check" style="color: var(--primary-color);"></i>
+              <div class="stat-number">{{ client.appointments|length }}</div>
+              <div class="stat-label">Total</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <i class="fas fa-check-circle" style="color: var(--success-color);"></i>
+              <div class="stat-number">{{ client.appointments|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+              <div class="stat-label">Concluídos</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <i class="fas fa-clock" style="color: var(--info-color);"></i>
+              <div class="stat-number">{{ client.appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}</div>
+              <div class="stat-label">Agendados</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Serviço</th>
+                <th>Profissional</th>
+                <th>Status</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in client.appointments|sort(attribute='start_time', reverse=True) %}
+              <tr>
+                <td>{{ appt.start_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                  <i class="fas fa-scissors me-1"></i>
+                  {{ appt.service_obj.name if appt.service_obj else appt.service }}
+                </td>
+                <td>
+                  {% if appt.user %}
+                    <i class="fas fa-user me-1"></i>{{ appt.user.username }}
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if appt.status == 'completed' %}
+                    <span class="badge bg-success">Concluído</span>
+                  {% elif appt.status == 'scheduled' %}
+                    <span class="badge bg-primary">Agendado</span>
+                  {% elif appt.status == 'cancelled' %}
+                    <span class="badge bg-danger">Cancelado</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ appt.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if appt.service_obj %}
+                    <strong style="color: var(--success-color);">R$ {{ "%.2f"|format(appt.service_obj.price) }}</strong>
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Total Gasto -->
+        {% set total = namespace(value=0) %}
+        {% for appt in client.appointments %}
+          {% if appt.status == 'completed' and appt.service_obj %}
+            {% set total.value = total.value + appt.service_obj.price %}
+          {% endif %}
+        {% endfor %}
+        
+        <div class="alert alert-info mt-3">
+          <i class="fas fa-dollar-sign me-2"></i>
+          <strong>Total gasto:</strong> R$ {{ "%.2f"|format(total.value) }}
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">
+          <i class="fas fa-info-circle me-2"></i>
+          Nenhum agendamento registrado para este cliente.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

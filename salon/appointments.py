@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
-from flask_login import login_required
-from .models import Appointment, Service
+from flask_login import login_required, current_user
+from .models import Appointment, Service, User
 from .forms import AppointmentForm
 from .extensions import db
 from datetime import datetime
@@ -22,6 +22,9 @@ def create_appointment():
     form = AppointmentForm()
     services = Service.query.order_by(Service.name).all()
     form.service_id.choices = [(s.id, f"{s.name} ({s.duration_minutes}m)") for s in services]
+    
+    users = User.query.order_by(User.username).all()
+    form.user_id.choices = [(u.id, u.username) for u in users]
 
     # pre-fill from querystring when present (clicking calendar)
     if request.method == 'GET':
@@ -35,6 +38,8 @@ def create_appointment():
                 form.end_time.data = datetime.fromisoformat(end_q)
         except Exception:
             pass
+        # Preencher com usuário atual por padrão
+        form.user_id.data = current_user.id
 
     if form.validate_on_submit():
         selected_service = Service.query.get(form.service_id.data) if form.service_id.data else None
@@ -42,6 +47,7 @@ def create_appointment():
             client_name=form.client_name.data,
             service=selected_service.name if selected_service else None,
             service_id=selected_service.id if selected_service else None,
+            user_id=form.user_id.data,
             start_time=form.start_time.data,
             end_time=form.end_time.data,
             notes=form.notes.data,

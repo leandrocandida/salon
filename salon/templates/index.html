@@ -1,10 +1,88 @@
 {% extends 'base.html' %}
 
+{% block title %}Início - Tania Mara Cachos{% endblock %}
+
 {% block content %}
   <div class="jumbotron">
-    <h1 class="display-5">Sistema para Salão</h1>
-    <p class="lead">Gerencie estoque, contas e agenda com login seguro.</p>
-    <hr class="my-4">
-    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Entrar</a>
+    <div class="text-center">
+      <i class="fas fa-cut fa-4x mb-4" style="color: white;"></i>
+      <h1 class="display-3 fw-bold">Tania Mara Cachos</h1>
+      <p class="lead fs-4 mt-3">Gerencie seu salão com eficiência: controle de estoque, agenda de clientes, gestão financeira e muito mais!</p>
+      <hr class="my-5">
+      <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+        <a class="btn btn-light btn-lg px-5" href="{{ url_for('auth.login') }}" style="font-weight: 700;">
+          <i class="fas fa-sign-in-alt me-2"></i>Entrar no Sistema
+        </a>
+        <a class="btn btn-outline-light btn-lg px-5" href="{{ url_for('auth.register') }}" style="font-weight: 700;">
+          <i class="fas fa-user-plus me-2"></i>Criar Conta
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5 g-4">
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-calendar-check fa-3x" style="color: var(--primary-color);"></i>
+          </div>
+          <h5 class="card-title">Agenda Inteligente</h5>
+          <p class="card-text text-muted">Organize os agendamentos dos seus clientes com calendário visual e lembretes automáticos.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-box-open fa-3x" style="color: var(--success-color);"></i>
+          </div>
+          <h5 class="card-title">Controle de Estoque</h5>
+          <p class="card-text text-muted">Gerencie produtos, quantidades e nunca mais fique sem os itens essenciais do seu salão.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-chart-line fa-3x" style="color: var(--warning-color);"></i>
+          </div>
+          <h5 class="card-title">Gestão Financeira</h5>
+          <p class="card-text text-muted">Acompanhe receitas, despesas e tenha controle total das finanças do seu negócio.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-scissors fa-3x" style="color: var(--secondary-color);"></i>
+          </div>
+          <h5 class="card-title">Catálogo de Serviços</h5>
+          <p class="card-text text-muted">Cadastre todos os serviços oferecidos com preços e duração personalizados.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);">
+        <div class="card-body p-5 text-center">
+          <h3 class="mb-4" style="color: var(--primary-dark);">
+            <i class="fas fa-star me-2"></i>Pronto para transformar seu salão?
+          </h3>
+          <p class="lead mb-4">Junte-se a profissionais que já utilizam nosso sistema para crescer seus negócios.</p>
+          <a class="btn btn-primary btn-lg px-5" href="{{ url_for('auth.register') }}">
+            <i class="fas fa-rocket me-2"></i>Começar Agora
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 {% endblock %}

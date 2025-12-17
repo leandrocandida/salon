@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if user %}Editar{% else %}Novo{% endif %} Usuário - Tania Mara Cachos{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title mb-4">
+          <i class="fas fa-{% if user %}edit{% else %}user-plus{% endif %} me-2"></i>
+          {% if user %}Editar Usuário{% else %}Novo Usuário{% endif %}
+        </h3>
+        
+        <form method="POST">
+          <div class="mb-3">
+            <label for="username" class="form-label">
+              <i class="fas fa-user me-2"></i>Nome de Usuário
+            </label>
+            <input type="text" 
+                   class="form-control" 
+                   id="username" 
+                   name="username" 
+                   value="{{ user.username if user else '' }}"
+                   required 
+                   minlength="3"
+                   placeholder="Digite o nome de usuário">
+            <small class="text-muted">Mínimo 3 caracteres</small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="email" class="form-label">
+              <i class="fas fa-envelope me-2"></i>Email
+            </label>
+            <input type="email" 
+                   class="form-control" 
+                   id="email" 
+                   name="email" 
+                   value="{{ user.email if user else '' }}"
+                   required
+                   placeholder="usuario@email.com">
+          </div>
+          
+          <div class="mb-3">
+            <label for="password" class="form-label">
+              <i class="fas fa-lock me-2"></i>Senha
+              {% if user %}<small class="text-muted">(deixe em branco para manter a atual)</small>{% endif %}
+            </label>
+            <input type="password" 
+                   class="form-control" 
+                   id="password" 
+                   name="password" 
+                   {% if not user %}required{% endif %}
+                   minlength="6"
+                   placeholder="Digite a senha">
+            <small class="text-muted">Mínimo 6 caracteres</small>
+          </div>
+          
+          <div class="mb-4">
+            <label for="password2" class="form-label">
+              <i class="fas fa-lock me-2"></i>Confirmar Senha
+            </label>
+            <input type="password" 
+                   class="form-control" 
+                   id="password2" 
+                   name="password2" 
+                   {% if not user %}required{% endif %}
+                   minlength="6"
+                   placeholder="Confirme a senha">
+          </div>
+          
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success flex-fill">
+              <i class="fas fa-save me-2"></i>Salvar
+            </button>
+            <a href="{{ url_for('users.list_users') }}" class="btn btn-secondary flex-fill">
+              <i class="fas fa-times me-2"></i>Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    {% if user %}
+    <div class="card mt-3" style="border-left: 4px solid var(--info-color);">
+      <div class="card-body">
+        <h5 class="card-title"><i class="fas fa-chart-bar me-2"></i>Estatísticas do Usuário</h5>
+        <div class="row text-center">
+          <div class="col-4">
+            <div class="stat-number" style="color: var(--primary-color);">{{ user.appointments|length }}</div>
+            <div class="stat-label">Total Agendamentos</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-number" style="color: var(--success-color);">
+              {{ user.appointments|selectattr('status', 'equalto', 'completed')|list|length }}
+            </div>
+            <div class="stat-label">Concluídos</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-number" style="color: var(--info-color);">
+              {{ user.appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}
+            </div>
+            <div class="stat-label">Agendados</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+// Validar se as senhas conferem
+document.querySelector('form').addEventListener('submit', function(e) {
+  const password = document.getElementById('password').value;
+  const password2 = document.getElementById('password2').value;
+  
+  if (password && password !== password2) {
+    e.preventDefault();
+    alert('As senhas não conferem!');
+    return false;
+  }
+  
+  if (!password) {
+    e.preventDefault();
+    alert('A senha é obrigatória!');
+    return false;
+  }
+});
+</script>
+
+{% endblock %}

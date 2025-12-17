@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Usuários - Tania Mara Cachos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2><i class="fas fa-users me-2"></i>Gerenciar Usuários</h2>
+      <a href="{{ url_for('users.create_user') }}" class="btn btn-success">
+        <i class="fas fa-user-plus me-2"></i>Novo Usuário
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if users %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th><i class="fas fa-user me-2"></i>Usuário</th>
+            <th><i class="fas fa-envelope me-2"></i>Email</th>
+            <th class="text-center"><i class="fas fa-calendar-check me-2"></i>Agendamentos</th>
+            <th class="text-center"><i class="fas fa-chart-line me-2"></i>Concluídos</th>
+            <th class="text-center"><i class="fas fa-dollar-sign me-2"></i>Faturamento</th>
+            <th class="text-center"><i class="fas fa-cog me-2"></i>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td class="fw-bold">
+              <i class="fas fa-user-circle me-2" style="color: var(--primary-color);"></i>
+              {{ user.username }}
+              {% if user.id == current_user.id %}
+                <span class="badge bg-info ms-2">Você</span>
+              {% endif %}
+            </td>
+            <td>{{ user.email }}</td>
+            <td class="text-center">
+              <span class="badge bg-primary">{{ user.appointments|length }}</span>
+            </td>
+            <td class="text-center">
+              {% set completed = user.appointments|selectattr('status', 'equalto', 'completed')|list|length %}
+              <span class="badge bg-success">{{ completed }}</span>
+            </td>
+            <td class="text-center">
+              {% set revenue = namespace(total=0) %}
+              {% for appt in user.appointments %}
+                {% if appt.status == 'completed' and appt.service_obj %}
+                  {% set revenue.total = revenue.total + appt.service_obj.price %}
+                {% endif %}
+              {% endfor %}
+              <strong style="color: var(--success-color);">R$ {{ "%.2f"|format(revenue.total) }}</strong>
+            </td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="{{ url_for('users.edit_user', id=user.id) }}" 
+                   class="btn btn-primary" 
+                   title="Editar">
+                  <i class="fas fa-edit"></i>
+                </a>
+                
+                {% if user.id != current_user.id %}
+                <form method="POST" action="{{ url_for('users.delete_user', id=user.id) }}" 
+                      style="display: inline;"
+                      onsubmit="return confirm('Tem certeza que deseja deletar o usuário {{ user.username }}?');">
+                  <button type="submit" class="btn btn-danger" title="Deletar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+                {% else %}
+                <button class="btn btn-secondary" disabled title="Você não pode deletar sua própria conta">
+                  <i class="fas fa-trash"></i>
+                </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info mb-0">
+      <i class="fas fa-info-circle me-2"></i>
+      Nenhum usuário cadastrado no sistema.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card" style="border-left: 4px solid var(--info-color);">
+      <div class="card-body">
+        <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Informações</h5>
+        <ul class="mb-0">
+          <li>Os usuários podem fazer login no sistema</li>
+          <li>Agendamentos podem ser atribuídos a usuários específicos</li>
+          <li>Acompanhe o desempenho de cada profissional na página de Relatórios</li>
+          <li>Você não pode deletar sua própria conta</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

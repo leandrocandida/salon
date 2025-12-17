@@ -1,53 +1,68 @@
-# Sistema para Salão de Cabelo
+# 💇‍♀️ Tania Mara Cachos - Sistema de Gestão de Salão
 
-Aplicação web simples (Flask) para gerenciar estoque, contas a pagar/receber e agenda de um salão de cabelo. Possui autenticação por login e senha.
+Sistema completo para gerenciamento de salão de beleza desenvolvido em Python Flask.
 
-Funcionalidades
-- Autenticação (login / registro)
-- Controle de estoque (produtos)
-- Contas a pagar / receber
-- Agenda de atendimentos com calendário interativo
-- Cadastro de serviços (nome, duração, preço)
-- Validação de conflitos de horários
-- Suporte a timezone (configurável)
+## 🚀 Instalação Rápida
 
-Como usar (rápido)
+### 🪟 Windows
+**Instalação automática:**
+1. Execute `install.bat` (duplo clique)
+2. Execute `start.bat` para iniciar o sistema
+3. Acesse http://localhost:5000
 
-1. criar virtualenv e instalar dependências
+📖 [Guia completo para Windows](WINDOWS.md)
 
+### 🐧 Linux / Mac
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-2. criar banco de dados e rodar
-
-```bash
-# alternativa curta sem alembic (usa sqlite e cria tabelas direto):
-python setup_db.py  # cria banco e cria usuário admin:admin@example.com / secret123
-
-# ou com flask-migrate/Alembic (mais recomendado para produção):
-export FLASK_APP=run.py
-flask db init     # primeira vez
-flask db migrate
-flask db upgrade
-python run.py
-```
-```
-
-3. acessar http://localhost:5000
-
-**Configuração de Timezone (opcional)**
-
-Por padrão, o sistema usa `America/Sao_Paulo`. Para alterar:
-
-```bash
-export TIMEZONE=America/Sao_Paulo  # ou outro timezone válido
+python setup_db.py
 python run.py
 ```
 
-Nota: Ainda em desenvolvimento — interface mínima para começar. Sinta-se à vontade para abrir issues/planos para melhorias (relatórios, permissões, backups, etc).
+## 📋 Funcionalidades
+
+- ✅ **Gestão de Clientes** - Cadastro completo com histórico
+- ✅ **Agenda de Atendimentos** - Calendário interativo
+- ✅ **Gestão de Serviços** - Procedimentos, duração e preços
+- ✅ **Controle de Estoque** - Produtos e quantidades
+- ✅ **Gestão Financeira** - Contas a pagar/receber
+- ✅ **Gestão de Usuários** - Profissionais e permissões
+- ✅ **Relatórios** - Desempenho por profissional
+- ✅ **Autenticação** - Login seguro
+
+## 🔐 Credenciais Padrão
+
+```
+Usuário: admin
+Senha: secret123
+```
+
+## 🛠️ Tecnologias
+
+- Python 3.8+
+- Flask
+- SQLite
+- Bootstrap 5
+- Font Awesome
+
+## 📁 Estrutura
+
+```
+salon/
+├── install.bat          # 🪟 Instalador Windows
+├── start.bat           # 🪟 Iniciar Windows
+├── stop.bat            # 🪟 Parar Windows
+├── run.py              # Arquivo principal
+├── setup_db.py         # Setup do banco
+└── salon/
+    ├── models.py       # Modelos
+    ├── clients.py      # Clientes
+    ├── appointments.py # Agenda
+    ├── services.py     # Serviços
+    └── templates/      # Interface
+```
 
 Agenda e serviços
 - A agenda agora mostra um calendário integrado (FullCalendar).
