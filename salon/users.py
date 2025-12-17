@@ -11,6 +11,11 @@ users_bp = Blueprint('users', __name__, url_prefix='/users')
 @login_required
 def list_users():
     """Lista todos os usuários do sistema"""
+    # Apenas admin pode ver lista de todos os usuários
+    if not current_user.is_admin:
+        flash('Acesso negado. Apenas administradores podem gerenciar usuários.', 'danger')
+        return redirect(url_for('main.index'))
+    
     users = User.query.order_by(User.username).all()
     return render_template('users_list.html', users=users)
 
@@ -19,6 +24,11 @@ def list_users():
 @login_required
 def create_user():
     """Criar novo usuário"""
+    # Apenas admin pode criar novos usuários
+    if not current_user.is_admin:
+        flash('Acesso negado. Apenas administradores podem criar usuários.', 'danger')
+        return redirect(url_for('main.index'))
+    
     if request.method == 'POST':
         username = request.form.get('username')
         email = request.form.get('email')
@@ -50,6 +60,11 @@ def create_user():
         # Criar usuário
         user = User(username=username, email=email)
         user.set_password(password)
+        
+        # Apenas admin pode definir outros admins
+        if current_user.is_admin:
+            user.is_admin = 'is_admin' in request.form
+        
         db.session.add(user)
         db.session.commit()
         
@@ -64,6 +79,11 @@ def create_user():
 def edit_user(id):
     """Editar usuário existente"""
     user = User.query.get_or_404(id)
+    
+    # Usuários comuns só podem editar a si mesmos
+    if not current_user.is_admin and current_user.id != id:
+        flash('Acesso negado. Você só pode editar suas próprias informações.', 'danger')
+        return redirect(url_for('main.index'))
     
     if request.method == 'POST':
         username = request.form.get('username')
@@ -93,6 +113,10 @@ def edit_user(id):
         user.username = username
         user.email = email
         
+        # Apenas admin pode alterar permissão de admin
+        if current_user.is_admin:
+            user.is_admin = 'is_admin' in request.form
+        
         # Atualizar senha se fornecida
         if password:
             if len(password) < 6:
@@ -116,6 +140,11 @@ def edit_user(id):
 @login_required
 def delete_user(id):
     """Deletar usuário"""
+    # Apenas admin pode deletar usuários
+    if not current_user.is_admin:
+        flash('Acesso negado. Apenas administradores podem deletar usuários.', 'danger')
+        return redirect(url_for('main.index'))
+    
     user = User.query.get_or_404(id)
     
     # Não permitir deletar o próprio usuário

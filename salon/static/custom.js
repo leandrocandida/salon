@@ -77,6 +77,11 @@ document.addEventListener('DOMContentLoaded', function() {
   const forms = document.querySelectorAll('form');
   forms.forEach(form => {
     form.addEventListener('submit', function(e) {
+      // Verifica se o formulário é válido antes de desabilitar o botão
+      if (!form.checkValidity()) {
+        return; // Deixa o navegador mostrar as mensagens de validação
+      }
+      
       const submitBtn = this.querySelector('button[type="submit"]');
       if (submitBtn && !form.getAttribute('onsubmit')) {
         submitBtn.disabled = true;
